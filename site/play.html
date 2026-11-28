@@ -5,7 +5,10 @@
 @media(max-width:680px){.menu{padding:18px 22px 10px;background:linear-gradient(90deg,#142b2bf2,#193536ba)}.brand{font-size:14px;gap:9px}.brand-icon{font-size:35px}.edition{font-size:8px;padding:8px;max-width:100px;text-align:center}.brand small{font-size:8px}.home{padding-top:40px}h1{font-size:48px}.eyebrow{font-size:9px}.intro{font-size:14px}.chapter-note{margin-top:25px}.menu-nav{gap:2px}.menu-nav button{padding:8px 10px;font-size:12px}.menu-foot{font-size:8px}.hud-top{left:12px;right:12px;top:12px;gap:5px}.stats{gap:10px;font-size:13px;padding-left:12px}.chapter-chip{padding:8px 10px}.chapter-chip strong{font-size:12px}.chapter-chip small{font-size:8px}.panel{padding-top:24px}.cards{grid-template-columns:repeat(2,1fr)}.card{padding:12px}.result-card{padding:25px}.result h2{font-size:38px}.receipt{flex-wrap:wrap}.field{gap:10px;font-size:14px}.field input[type=range]{width:120px}#hint{font-size:10px}}
 @media(max-height:600px){.home{padding-top:20px}h1{font-size:44px;margin-bottom:15px}.intro{margin-bottom:14px}.eyebrow{margin-bottom:12px}.chapter-note{display:none}.menu{padding-top:15px}.brand-icon{font-size:30px}.menu-foot{margin-top:4px}.menu-nav{padding:5px 0}.hud-top{top:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style></head>
+
+#trail{position:absolute;left:50%;bottom:38px;transform:translateX(-50%);display:grid;justify-items:center;gap:3px;color:white;background:#172929e8;padding:6px 12px;border-radius:14px;pointer-events:auto;text-align:center;font-size:12px}#trail #chili-direction{position:static;transform:none;background:none;padding:0;white-space:nowrap}#trail button{padding:5px 12px;background:#f5ce87;color:#332515;border-radius:20px}#trail small:empty{display:none}@media(pointer:coarse){#trail{bottom:5px}#tension{bottom:180px}}@media(max-width:520px){#trail{bottom:100px}#tension{bottom:205px}}
+
+#toast{bottom:110px;pointer-events:none}@media(max-width:520px){#toast{bottom:192px}}</style></head>
 <body><canvas id="world" aria-label="Chili Chase game world"></canvas>
 <div id="overlay">
   <section id="menu" class="menu">
@@ -19,12 +22,12 @@
       <div class="chapter-note"><span id="chapter-label">CHAPTER ONE</span><strong id="chapter-title">The missing salsa</strong><p id="chapter-story">The fiesta pantry has been raided. There’s only one suspect.</p></div>
     </main>
     <section id="panel" class="menu-page panel" hidden aria-live="polite"></section>
-    <nav class="menu-nav" aria-label="Game menu"><button data-page="home" class="selected">Play</button><button data-page="scenes">Scenes</button><button data-page="upgrades">Upgrades</button><button data-page="rewards">Rewards</button><button data-page="ranks">Leaderboard</button><button data-page="settings">Settings</button></nav>
+    <nav class="menu-nav" aria-label="Game menu"><button data-page="home" class="selected">Play</button><button data-page="scenes">Scenes</button></nav>
     <footer class="menu-foot"><span>EXPLORE SEATED · PLAY AT YOUR PACE</span><button id="diagnostics-link">Diagnostics</button></footer>
   </section>
   <section id="hud" hidden>
-    <header class="hud-top"><div class="chapter-chip"><small id="hud-chapter">PLAZA DEL SOL</small><strong id="objective">Find and tag Chili</strong></div><div class="stats"><span id="health">100 ♥</span><span id="tokens">0 / 10</span><span id="timer">4:00</span><button id="pause" aria-label="Pause game">Ⅱ</button></div></header>
-    <div id="reticle"><i></i></div><div id="target-label"></div><div id="chili-direction"></div>
+    <header class="hud-top"><div class="chapter-chip"><small id="hud-chapter">PLAZA DEL SOL</small><strong id="objective">Find and tag Chili</strong></div><div class="stats"><span id="health">100 ♥</span><span id="tokens">0 / 10</span><span id="timer">15:00</span><button id="pause" aria-label="Pause game">Ⅱ</button></div></header>
+    <div id="reticle"><i></i></div><div id="target-label"></div><aside id="trail"><span id="chili-direction"></span><button id="buy-rope"></button><small id="food-progress"></small></aside>
     <div id="warning" hidden>Incoming taco — dodge!</div>
     <div id="tension" hidden><div class="tension-head"><span id="tension-label">Steady reeling</span><span id="reel-progress">0%</span></div><div class="tension-track"><span id="tension-marker"></span></div><small>SLACK <span>KEEP IT GREEN</span> TOO TIGHT</small></div>
     <canvas id="map" width="160" height="160" aria-label="Nearby map"></canvas>
@@ -36,5 +39,5 @@
   <div id="fatal" hidden role="alert"><h2>The game could not start.</h2><p id="fatal-text"></p><button onclick="location.reload()">Try again</button></div>
 </div>
 <script id="chili-model" type="application/octet-stream"></script><script id="token-model" type="application/octet-stream"></script>
-<script src="./assets/game-band2.js" defer onerror="document.getElementById('load-status').textContent='Game download interrupted. Reload to retry.'"></script>
+<script defer src="./assets/plaza-1.js"></script>
 </body></html>
