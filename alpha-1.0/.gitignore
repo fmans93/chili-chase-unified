@@ -1,0 +1,5 @@
+node_modules/
+.local/
+*.sqlite*
+__pycache__/
+.DS_Store

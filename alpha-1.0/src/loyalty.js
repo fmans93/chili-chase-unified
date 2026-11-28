@@ -1,0 +1,14 @@
+import qrcode from 'qrcode-generator';
+export class Loyalty {
+  constructor(storage,log){this.storage=storage;this.log=log;this.receipts=[];this.connected=false;this.config=null;this.pending=false;try{this.receipts=JSON.parse(storage?.getItem('chili-alpha-receipts')??'[]');if(!Array.isArray(this.receipts))this.receipts=[];}catch{}this.nickname='Guest';try{this.nickname=storage?.getItem('chili-alpha-name')||'Guest';}catch{}}
+  async connect(){if(location.protocol==='file:')return;try{const r=await fetch('./v1/config',{signal:AbortSignal.timeout(2000)});if(!r.ok)return;const c=await r.json();if(c.service!=='chili-house-ledger')return;this.config=c;this.connected=true;this.log('loyalty-connected',{location:c.location});await this.sync();}catch{}}
+  record(run){if(!run)return;const receipt={id:run.id,nickname:this.nickname.slice(0,24),level:run.level,score:Math.round(run.score),tokens:run.tokens.filter(t=>t.owner==='player').length,started:run.started,ended:run.status==='playing'?null:new Date().toISOString(),outcome:run.status,location:this.config?.location??'unassigned',verification:'pending-staff',synced:false};const i=this.receipts.findIndex(r=>r.id===receipt.id);if(i>=0)this.receipts[i]=receipt;else this.receipts.push(receipt);this.persist();if(receipt.ended)this.sync();}
+  persist(){try{this.storage?.setItem('chili-alpha-receipts',JSON.stringify(this.receipts));}catch(e){this.log('loyalty-local-save-failed',{message:e.message});}}
+  async sync(){if(!this.connected||this.pending)return;this.pending=true;try{for(const receipt of this.receipts.filter(r=>!r.synced&&r.ended)){
+    const r=await fetch('./v1/receipts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(receipt),signal:AbortSignal.timeout(4000)});if(!r.ok)throw Error('Receipt submission '+r.status);const result=await r.json();receipt.synced=true;receipt.verification=result.status;receipt.location=this.config.location;this.persist();}
+  }catch(e){this.log('loyalty-sync-pending',{message:e.message});}finally{this.pending=false;}}
+  setName(name){this.nickname=(name.trim()||'Guest').slice(0,24);try{this.storage?.setItem('chili-alpha-name',this.nickname);}catch{}}
+  qr(receipt){const qr=qrcode(0,'M');qr.addData(JSON.stringify({type:'chili-session',v:1,id:receipt.id,location:receipt.location,verification:'pending-staff'}));qr.make();return qr.createSvgTag({cellSize:4,margin:12,scalable:true});}
+  export(){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify({schema:1,kind:'unverified-game-receipts',receipts:this.receipts},null,2)],{type:'application/json'}));a.href=url;a.download='chili-session-records.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  get leaderboard(){return this.receipts.filter(r=>r.ended).sort((a,b)=>b.score-a.score).slice(0,10);}
+}

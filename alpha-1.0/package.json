@@ -1,0 +1,1 @@
+{"name":"chili-chase-production-alpha","version":"1.0.0-alpha.1","private":true,"type":"module","scripts":{"build":"node scripts/build.mjs","test":"node --test tests/*.test.mjs","start":"node scripts/serve.mjs"},"dependencies":{"qrcode-generator":"^1.4.4","three":"0.180.0"},"devDependencies":{"esbuild":"0.25.11"}}

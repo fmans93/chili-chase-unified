@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#222c30"><title>Chili Chase • Production Alpha 1.0</title><link rel="stylesheet" href="style.css"></head>
+<body><canvas id="world" aria-label="Chili Chase game world"></canvas>
+<div id="overlay">
+  <section id="menu" class="menu">
+    <header class="brand"><span class="brand-icon">✳</span><span>CHILI CHASE<small>THE GREAT ESCAPE</small></span><span class="edition">PRODUCTION ALPHA 1.0</span></header>
+    <main id="home" class="menu-page home">
+      <p class="eyebrow">A LITTLE HEAT. A BIG ADVENTURE.</p>
+      <h1>Catch the chili.<br><em>Bring the fiesta.</em></h1>
+      <p class="intro">Explore the plaza, outsmart a pepper with plans,<br class="desktop"> and bring every stolen token home.</p>
+      <div class="play-actions"><button id="play" class="primary" disabled>Preparing your adventure…</button><button id="resume" class="secondary" hidden>Resume chase</button></div>
+      <p id="load-status" class="quiet" role="status">Loading your chili and the plaza.</p>
+      <div class="chapter-note"><span id="chapter-label">CHAPTER ONE</span><strong id="chapter-title">The missing salsa</strong><p id="chapter-story">The fiesta pantry has been raided. There’s only one suspect.</p></div>
+    </main>
+    <section id="panel" class="menu-page panel" hidden aria-live="polite"></section>
+    <nav class="menu-nav" aria-label="Game menu"><button data-page="home" class="selected">Play</button><button data-page="scenes">Scenes</button><button data-page="upgrades">Upgrades</button><button data-page="rewards">Rewards</button><button data-page="ranks">Leaderboard</button><button data-page="settings">Settings</button></nav>
+    <footer class="menu-foot"><span>EXPLORE SEATED · PLAY AT YOUR PACE</span><button id="diagnostics-link">Diagnostics</button></footer>
+  </section>
+  <section id="hud" hidden>
+    <header class="hud-top"><div class="chapter-chip"><small id="hud-chapter">PLAZA DEL SOL</small><strong id="objective">Find and tag Chili</strong></div><div class="stats"><span id="health">100 ♥</span><span id="tokens">0 / 10</span><span id="timer">4:00</span><button id="pause" aria-label="Pause game">Ⅱ</button></div></header>
+    <div id="reticle"><i></i></div><div id="target-label"></div><div id="chili-direction"></div>
+    <div id="warning" hidden>Incoming taco — dodge!</div>
+    <div id="tension" hidden><div class="tension-head"><span id="tension-label">Steady reeling</span><span id="reel-progress">0%</span></div><div class="tension-track"><span id="tension-marker"></span></div><small>SLACK <span>KEEP IT GREEN</span> TOO TIGHT</small></div>
+    <canvas id="map" width="160" height="160" aria-label="Nearby map"></canvas>
+    <div id="touch-controls"><div class="dpad"><button data-hold="forward" aria-label="Move forward">▲</button><button data-hold="left" aria-label="Turn left">◀</button><button data-hold="back" aria-label="Move backward">▼</button><button data-hold="right" aria-label="Turn right">▶</button></div><div class="actions"><div><button data-hold="dodgeLeft">Dodge left</button><button data-hold="dodgeRight">Dodge right</button></div><button id="action" class="primary">Tag Chili</button></div></div>
+    <div id="hint">WASD move · Drag or arrows look · Space act · Q / E dodge</div>
+  </section>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <section id="result" class="result" hidden><div class="result-card"><p id="result-eyebrow" class="eyebrow">ROUND COMPLETE</p><h2 id="result-title">Fiesta restored.</h2><p id="result-story"></p><div id="result-stats"></div><div class="play-actions"><button id="continue" class="primary">Next chapter</button><button id="result-menu" class="secondary">Back to menu</button></div><p class="quiet">Your progress is saved. Earned loyalty points await staff confirmation.</p></div></section>
+  <div id="fatal" hidden role="alert"><h2>The game could not start.</h2><p id="fatal-text"></p><button onclick="location.reload()">Try again</button></div>
+</div>
+<script id="chili-model" type="application/octet-stream"></script><script id="token-model" type="application/octet-stream"></script>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,12 @@
+import {build} from 'esbuild';
+import {readFile,writeFile,mkdir,copyFile,cp} from 'node:fs/promises';
+await mkdir('dist/diagnostics',{recursive:true});
+const result=await build({entryPoints:['src/app.js'],bundle:true,minify:true,format:'iife',target:'es2022',write:false,legalComments:'eof'});
+const js=result.outputFiles[0].text,css=await readFile('src/style.css','utf8'),template=await readFile('src/index.html','utf8');
+let standalone=template.replace('<link rel="stylesheet" href="style.css">',()=>`<style>${css}</style>`).replace('<script type="module" src="app.js"></script>',()=>`<script>${js.replaceAll('</script','<\\/script')}</script>`);
+for(const name of ['chili','token'])standalone=standalone.replace(`<script id="${name}-model" type="application/octet-stream"></script>`,`<script id="${name}-model" type="application/octet-stream">${(await readFile(`assets/${name}.glb`)).toString('base64')}</script>`);
+await writeFile('dist/index.html',standalone);
+await writeFile('Chili-Chase-Alpha-1.0.html',standalone);
+await cp('diagnostics','dist/diagnostics',{recursive:true});
+await copyFile('node_modules/three/LICENSE','THIRD-PARTY-three-LICENSE.txt');
+console.log(`Built self-contained HTML: ${(Buffer.byteLength(standalone)/1048576).toFixed(2)} MiB. No runtime downloads.`);
