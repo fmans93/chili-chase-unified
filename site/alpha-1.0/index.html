@@ -27,7 +27,7 @@
   </section>
   <section id="hud" hidden>
     <header class="hud-top"><div class="chapter-chip"><small id="hud-chapter">PLAZA DEL SOL</small><strong id="objective">Find and tag Chili</strong></div><div class="stats"><span id="health">100 ♥</span><span id="tokens">0 / 10</span><span id="timer">15:00</span><button id="pause" aria-label="Pause game">Ⅱ</button></div></header>
-    <div id="reticle"><i></i></div><div id="target-label"></div><aside id="trail"><span id="chili-direction"></span><button id="buy-rope"></button><small id="food-progress"></small></aside>
+    <div id="reticle"><i></i></div><div id="target-label"></div><aside id="trail"><span id="chili-direction"></span><div><select id="gear" aria-label="Choose upgrade"></select> <button id="buy-rope"></button></div><small id="food-progress"></small></aside>
     <div id="warning" hidden>Incoming taco — dodge!</div>
     <div id="tension" hidden><div class="tension-head"><span id="tension-label">Steady reeling</span><span id="reel-progress">0%</span></div><div class="tension-track"><span id="tension-marker"></span></div><small>SLACK <span>KEEP IT GREEN</span> TOO TIGHT</small></div>
     <canvas id="map" width="160" height="160" aria-label="Nearby map"></canvas>
@@ -39,5 +39,5 @@
   <div id="fatal" hidden role="alert"><h2>The game could not start.</h2><p id="fatal-text"></p><button onclick="location.reload()">Try again</button></div>
 </div>
 <script id="townsperson-model" type="application/octet-stream"></script><script id="chili-model" type="application/octet-stream"></script><script id="token-model" type="application/octet-stream"></script>
-<script defer src="./assets/chase-2.js"></script>
+<script defer src="./assets/catalog-3.js"></script>
 </body></html>
