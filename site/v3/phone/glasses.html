@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mrbd-web-app-capable" content="yes"><title>Chili Chase · Display gameplay</title>  <script type="module" crossorigin src="./assets/glasses-DTHeBpBT.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+  <link rel="modulepreload" crossorigin href="./assets/preload-helper-PPVm8Dsz.js">
+  <link rel="modulepreload" crossorigin href="./assets/game-actions-BHseCnkJ.js">
+  <link rel="stylesheet" crossorigin href="./assets/game-actions-C5Al7ISZ.css">
+  <link rel="stylesheet" crossorigin href="./assets/glasses-COKdPiqB.css">
+</head>
+<body><main>
+  <header><h1>Chili Chase</h1><span>DISPLAY GAMEPLAY</span></header>
+  <section id="play">
+    <div id="stage" aria-label="Independent chili in an orientation-only virtual encounter"></div>
+    <div id="reticle" aria-hidden="true">+</div><p id="target">Orientation-only virtual encounter</p>
+    <div id="hud">
+    <p id="encounter">Encounter · waiting</p><p id="stats">Tags 0/2 · Ammo 30 · Health 100 · Score 0</p>
+    <p id="message" role="status">Meet the original chili, then use the controls to watch the patrol and interact.</p>
+    <nav><button id="presentation">Use tabletop test</button><button id="load">Meet the chili</button><button id="aim" disabled>Aim at chili</button><button id="attack" disabled>Tag chili</button></nav>
+    <nav><button id="start-rodeo" disabled>Start Token Rush</button><button id="collect" disabled>Collect token</button><button id="view-mode">Virtual view controls</button></nav>
+    <div id="rodeo-hud" hidden><p id="round-status"></p><meter id="tension" min="0" max="1" low=".3" high=".76" optimum=".52" value=".52" aria-label="Rope tension"></meter></div>
+    <p id="wallet">Practice tokens 0 · XP 0</p>
+    <nav><button id="orientation">Enable orientation</button><button id="recenter">Recenter</button><button id="details">Diagnostics</button></nav>
+    <nav><button id="calibrate">Calibrate play area</button><button id="pause-game">Pause</button><button id="sound">Sound: 30%</button><button id="radius" hidden>Virtual square: 7.315 m</button><button id="eye-height" hidden>Eye height: 1.6 m</button><button id="near-distance" hidden>Closest: 0.7 m</button></nav>
+    <section id="calibration" hidden>
+      <p id="calibration-info">Virtual boundaries in metres; not a room scan.</p>
+      <nav><button id="calibration-field">Adjust: forward</button><button id="calibration-less">− 0.1 m</button><button id="calibration-more">+ 0.1 m</button></nav>
+      <nav><button id="preview-range">Preview near</button><button id="save-calibration">Save</button><button id="reload-calibration">Reload saved</button><button id="finish-calibration">Done</button></nav>
+    </section>
+    <small>Orientation-only · no room mapping. D-pad selects buttons; manual view is optional.</small>
+    </div>
+  </section>
+  <section id="report" hidden><pre id="diagnostics"></pre><p><a href="./index.html">Phone game</a> · <a href="./admin.html">World Builder / Admin</a></p><button id="back">Return to chili</button></section>
+</main></body></html>
