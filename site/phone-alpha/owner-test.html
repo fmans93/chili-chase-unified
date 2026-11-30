@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Owner test wallet</title>
+<style>body{background:#183930;color:#fff1d5;max-width:34rem;margin:3rem auto;padding:0 1rem;font:18px/1.5 system-ui}h1{font-family:Georgia}button,input{font:inherit;padding:.55rem;margin:.2rem 0}strong{font-size:2rem}output{display:block}fieldset{margin:1.4rem 0;border:1px solid #9da997}</style>
+<h1>Owner test wallet</h1><p>Practice on this device. These points and claims have no food or cash value.</p><strong id="balance"></strong><form id="grant"><label>Test code <input id="code" required autocomplete="off" autocapitalize="none"></label><button>Add 500 test points</button></form>
+<fieldset><legend>Sample reward</legend><p>Cheese dip · 100 test points</p><button id="redeem">Try redemption</button></fieldset><output id="result" role="status"></output><p id="count"></p>
+<script>
+const key='chili-owner-simulation-v1',el=id=>document.getElementById(id);
+function read(){return JSON.parse(localStorage.getItem(key)||'{"points":0,"claims":0}')}
+function draw(){const s=read();el('balance').textContent=s.points+' test points';el('count').textContent='Test redemptions: '+s.claims}
+function act(change){try{const s=read();const message=change(s);localStorage.setItem(key,JSON.stringify(s));draw();el('result').textContent=message}catch(e){el('result').textContent=e.message}}
+el('grant').onsubmit=e=>{e.preventDefault();act(s=>{if(el('code').value.trim()!=='chilitoken')throw Error('Unknown test code.');s.points+=500;return 'Added 500 test points.'})};
+el('redeem').onclick=()=>act(s=>{if(s.points<100)throw Error('You need 100 test points.');s.points-=100;s.claims++;return 'Test reward redeemed.'});
+addEventListener('storage',draw);draw();
+</script></html>
