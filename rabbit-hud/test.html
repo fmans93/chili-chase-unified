@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RABBIT OS — MISSION CONTROL</title>
+<style>
+  :root{
+    --bg:#050a08;
+    --panel:#0a1410;
+    --line:#123020;
+    --green:#39ff88;
+    --dim:#1d5c3a;
+    --amber:#ffb347;
+    --red:#ff5555;
+    --text:#b8ffd9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Cascadia Mono","Consolas","DejaVu Sans Mono","Menlo",monospace;
+    display:flex;flex-direction:column;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+  /* scanlines + CRT glow */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);
+    mix-blend-mode:multiply;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:51;
+    background:radial-gradient(ellipse at center,transparent 55%,rgba(0,20,10,.45) 100%);
+  }
+
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:.4rem;
+    padding:.6rem 1rem;
+    border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0c1a12,#071009);
+    letter-spacing:.15em;
+  }
+  header .title{font-weight:bold;color:var(--green);text-shadow:0 0 8px rgba(57,255,136,.6);font-size:clamp(.8rem,2.6vw,1.05rem)}
+  header .clock{color:var(--text);font-size:clamp(.75rem,2.4vw,1rem);text-shadow:0 0 6px rgba(57,255,136,.35)}
+  header .clock .date{color:var(--dim);font-size:.75em;display:block;text-align:right}
+
+  main{
+    flex:1;
+    display:grid;
+    gap:.8rem;
+    padding:.8rem;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    align-content:start;
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:.7rem .8rem;
+    box-shadow:0 0 12px rgba(20,80,45,.25) inset;
+    min-width:0;
+  }
+  .panel h2{
+    font-size:.7rem;letter-spacing:.22em;color:var(--dim);
+    border-bottom:1px solid var(--line);padding-bottom:.35rem;margin-bottom:.55rem;
+    text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+
+  /* gauges */
+  .gauge{margin-bottom:.7rem}
+  .gauge:last-child{margin-bottom:0}
+  .gauge .row{display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:.3rem}
+  .gauge .label{color:var(--dim);letter-spacing:.1em}
+  .gauge .val{color:var(--green);text-shadow:0 0 6px rgba(57,255,136,.5)}
+  .gauge .val.warn{color:var(--amber);text-shadow:0 0 6px rgba(255,179,71,.5)}
+  .bar{height:8px;background:#06120c;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--dim),var(--green));
+    box-shadow:0 0 10px rgba(57,255,136,.55);transition:width .6s cubic-bezier(.33,.9,.4,1)}
+
+  /* radar */
+  .radar-wrap{display:flex;justify-content:center}
+  canvas#radar{width:100%;max-width:260px;aspect-ratio:1/1;display:block}
+  .radar-canvas-frame{border:1px solid var(--line);border-radius:50%;padding:6px;background:#050d08}
+
+  /* log */
+  #log{height:10.5rem;overflow:hidden;font-size:.68rem;line-height:1.55;display:flex;flex-direction:column;justify-content:flex-end}
+  #log div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log-ok{color:var(--text)}
+  .log-dim{color:var(--dim)}
+  .log-warn{color:var(--amber)}
+
+  /* crew */
+  .crew{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .member{
+    border:1px solid var(--line);border-radius:3px;padding:.5rem .6rem;
+    background:#071009;font-size:.72rem;letter-spacing:.06em;
+    display:flex;align-items:center;gap:.5rem;min-width:0;
+  }
+  .member .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .dot.on{background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+  .dot.sb{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+  .dot.off{background:var(--red);box-shadow:0 0 6px var(--red);opacity:.7}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+
+  .nominal{
+    grid-column:1 / -1;
+    display:flex;align-items:center;justify-content:center;gap:.6rem;
+    padding:.6rem;border:1px solid var(--line);border-radius:4px;
+    color:var(--green);font-size:clamp(.8rem,2.8vw,1.05rem);letter-spacing:.3em;
+    text-shadow:0 0 10px rgba(57,255,136,.8);
+    animation:blink 2.4s infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+  footer{
+    padding:.45rem 1rem;border-top:1px solid var(--line);
+    font-size:.62rem;color:var(--dim);letter-spacing:.15em;text-align:center;
+  }
+
+  @media (max-width:560px){
+    main{grid-template-columns:1fr;padding:.6rem}
+    #log{height:8rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">RABBIT OS — MISSION CONTROL</div>
+  <div class="clock"><span id="clock">--:--:--</span><span class="date" id="clockdate">----</span></div>
+</header>
+
+<main>
+  <section class="panel" id="gauges-panel">
+    <h2>Telemetry / Fake</h2>
+    <div class="gauge" data-g="reactor">
+      <div class="row"><span class="label">REACTOR CORE</span><span class="val" id="v-reactor">0%</span></div>
+      <div class="bar"><i id="b-reactor"></i></div>
+    </div>
+    <div class="gauge" data-g="net">
+      <div class="row"><span class="label">NETWORK UPLINK</span><span class="val" id="v-net">0%</span></div>
+      <div class="bar"><i id="b-net"></i></div>
+    </div>
+    <div class="gauge" data-g="mem">
+      <div class="row"><span class="label">MEMORY BANKS</span><span class="val" id="v-mem">0%</span></div>
+      <div class="bar"><i id="b-mem"></i></div>
+    </div>
+    <div class="gauge" data-g="cool">
+      <div class="row"><span class="label">COOLANT LOOP</span><span class="val" id="v-cool">0%</span></div>
+      <div class="bar"><i id="b-cool"></i></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Perimeter Radar</h2>
+    <div class="radar-wrap">
+      <div class="radar-canvas-frame"><canvas id="radar" width="300" height="300"></canvas></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Systems Log</h2>
+    <div id="log"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Crew Status</h2>
+    <div class="crew">
+      <div class="member"><span class="dot on"></span><span class="who">EKKO — ACTIVE</span></div>
+      <div class="member"><span class="dot sb"></span><span class="who">DEX — STANDBY</span></div>
+      <div class="member"><span class="dot off"></span><span class="who">EL SEÑOR — OFFLINE</span></div>
+      <div class="member"><span class="dot on"></span><span class="who">CHILI UNIT 07 — ACTIVE</span></div>
+    </div>
+  </section>
+
+  <div class="nominal">▲ ALL SYSTEMS NOMINAL ▲</div>
+</main>
+
+<footer>DEMO TELEMETRY — ALL VALUES SIMULATED. NOTHING HERE IS REAL DATA.</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---- clock (real, client-side) ---- */
+  var clockEl=document.getElementById("clock"),dateEl=document.getElementById("clockdate");
+  function tickClock(){
+    var d=new Date();
+    function p(n){return (n<10?"0":"")+n;}
+    clockEl.textContent=p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+    dateEl.textContent=d.toDateString().toUpperCase();
+  }
+  tickClock();setInterval(tickClock,1000);
+
+  /* ---- wandering gauges ---- */
+  var gauges=[
+    {id:"reactor",v:42,min:15,max:80,step:2.2},
+    {id:"net",    v:70,min:40,max:98,step:1.6},
+    {id:"mem",    v:55,min:35,max:88,step:1.4},
+    {id:"cool",   v:60,min:30,max:92,step:1.8}
+  ];
+  function clamp(x,a,b){return Math.min(b,Math.max(a,x));}
+  function stepGauge(g){
+    // random walk with pull toward center for realism
+    var drift=(Math.random()-0.5)*2*g.step;
+    var pull=(60-g.v)*0.02;
+    g.v=clamp(g.v+drift+pull,g.min,g.max);
+  }
+  setInterval(function(){
+    gauges.forEach(function(g){
+      stepGauge(g);
+      var el=document.getElementById("v-"+g.id),bar=document.getElementById("b-"+g.id);
+      var pct=Math.round(g.v);
+      el.textContent=pct+"%";
+      bar.style.width=pct+"%";
+      // amber when high
+      if(g.v>g.max-8){el.classList.add("warn");}else{el.classList.remove("warn");}
+    });
+  },1500);
+
+  /* ---- radar ---- */
+  var cv=document.getElementById("radar"),ctx=cv.getContext("2d");
+  var W=cv.width,H=cv.height,cx=W/2,cy=H/2,R=W/2-8;
+  var sweep=0;
+  var blips=[]; // {angle, dist, life}
+  function newBlip(){
+    blips.push({angle:Math.random()*Math.PI*2,dist:0.2+Math.random()*0.75,life:1});
+  }
+  setInterval(function(){if(blips.length<6)newBlip();},900);
+  function drawRadar(){
+    ctx.clearRect(0,0,W,H);
+    // rings
+    ctx.strokeStyle="#123020";ctx.lineWidth=1;
+    for(var r=1;r<=4;r++){ctx.beginPath();ctx.arc(cx,cy,R*r/4,0,Math.PI*2);ctx.stroke();}
+    // cross
+    ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+    // sweep wedge
+    var grad=ctx.createConicGradient?null:null;
+    ctx.save();
+    ctx.translate(cx,cy);ctx.rotate(sweep);
+    var fade=ctx.createLinearGradient(0,0,R,0);
+    fade.addColorStop(0,"rgba(57,255,136,0)");
+    fade.addColorStop(0.75,"rgba(57,255,136,0.06)");
+    fade.addColorStop(1,"rgba(57,255,136,0.55)");
+    ctx.fillStyle=fade;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,-0.42,0);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="#39ff88";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(R,0);ctx.stroke();
+    ctx.restore();
+    // blips
+    blips.forEach(function(b){
+      b.life-=0.012;
+      var x=cx+Math.cos(b.angle)*R*b.dist,y=cy+Math.sin(b.angle)*R*b.dist;
+      var a=Math.max(b.life,0);
+      ctx.fillStyle="rgba(57,255,136,"+a.toFixed(2)+")";
+      ctx.shadowColor="#39ff88";ctx.shadowBlur=8*a;
+      ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
+      ctx.shadowBlur=0;
+    });
+    blips=blips.filter(function(b){return b.life>0;});
+    sweep+=0.035;
+    requestAnimationFrame(drawRadar);
+  }
+  drawRadar();
+
+  /* ---- log ticker ---- */
+  var logEl=document.getElementById("log"),logLines=[];
+  var okMsgs=[
+    "SYS: nominal","UPLINK: stable","CORE: thermal envelope OK",
+    "NAV: waypoints synced","SUBSYS: chill protocol engaged","GRID: draw within limits",
+    "SCAN: perimeter clear","BUFFER: flushed","SYNC: crew manifest verified"
+  ];
+  var warnMsgs=[
+    "WARN: coolant variance 0.3%","WARN: packet jitter rising","WARN: ambient temp +0.4C",
+    "WARN: sweep latency 12ms"
+  ];
+  function stamp(){
+    var d=new Date();function p(n){return (n<10?"0":"")+n;}
+    return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  function pushLog(){
+    var warn=Math.random()<0.13;
+    var msg=warn?warnMsgs[Math.floor(Math.random()*warnMsgs.length)]
+                :okMsgs[Math.floor(Math.random()*okMsgs.length)];
+    logLines.push({t:stamp(),m:msg,w:warn});
+    if(logLines.length>40)logLines.shift();
+    logEl.innerHTML=logLines.map(function(l){
+      var cls=l.w?"log-warn":"log-ok";
+      return '<div class="'+cls+'">['+l.t+'] '+l.m.replace(/</g,"&lt;")+'</div>';
+    }).join("");
+  }
+  for(var i=0;i<8;i++)pushLog();
+  setInterval(pushLog,2000);
+})();
+</script>
+</body>
+</html>
